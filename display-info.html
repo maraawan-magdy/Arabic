@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>معلومات الزائر - شركة كوكاكولا هيلينيك</title>
+  <meta name="theme-color" content="#e4002b">
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <style>
+    /* Specific styles for display-info.html if needed, otherwise style.css will apply */
+    body {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+      background: var(--bg-light);
+      direction: rtl;
+      text-align: right;
+    }
+    .info-container {
+      max-width: 500px;
+      width: 90%;
+      background: var(--bg-accent);
+      border-radius: var(--border-radius-lg);
+      padding: 30px 20px;
+      box-shadow: var(--shadow-medium);
+      text-align: center;
+      margin: 30px auto;
+    }
+    @media (max-width: 600px) {
+      .info-container {
+        padding: 15px 10px;
+        margin: 15px auto;
+      }
+      .info-item {
+        font-size: 0.95rem;
+      }
+      .info-item strong {
+        min-width: 90px;
+      }
+      .navbar {
+        flex-direction: column;
+        padding: 10px;
+      }
+      .nav-links {
+        margin: 10px 0;
+      }
+    }
+    .info-container h1 {
+      color: var(--primary);
+      margin-bottom: 30px;
+    }
+    .info-item {
+      text-align: right;
+      margin-bottom: 15px;
+      font-size: 1.1rem;
+      color: var(--text-dark);
+    }
+    .info-item strong {
+      color: var(--primary-dark);
+      display: inline-block;
+      min-width: 120px; /* Align labels */
+    }
+    .status-message {
+      font-size: 1.2rem;
+      font-weight: 700;
+      margin-top: 20px;
+      color: var(--text-medium);
+    }
+    .status-message.error {
+      color: var(--primary); /* Red for error */
+    }
+    .print-btn {
+      background: #0077cc;
+    }
+    .close-btn {
+      background: var(--primary);
+    }
+    .btn:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <div class="navbar-left">
+        <img src="Logo1.png" alt="شعار كوكاكولا" class="logo-main">
+      </div>
+      <div class="nav-links">
+        <a href="../" class="nav-link">الرئيسية</a>
+      </div>
+      <div class="navbar-right">
+        <img src="Logo2.png" alt="الشعار العلوي الأيمن" class="logo-top-right">
+      </div>
+    </nav>
+  </header>
+  <div class="info-container">
+    <h1>معلومات الزائر</h1>
+    <div id="visitor-details">
+      <p class="status-message">جاري تحميل بيانات الزائر...</p>
+    </div>
+    <div style="display: flex; gap: 15px; justify-content: center; margin-top: 30px;">
+      <button class="btn print-btn" onclick="window.print()">طباعة المعلومات</button>
+      <button class="btn close-btn" onclick="window.close()">إغلاق النافذة</button>
+    </div>
+  </div>
+  <footer>
+    &copy; 2025 شركة كوكاكولا هيلينيك مصر. جميع الحقوق محفوظة | السلامة أولاً
+  </footer>
+
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+  <script src="firebase-config.js"></script> <!-- NEW: Include firebase-config.js -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      console.log('جاري تحميل بيانات الزائر...');
+      const urlParams = new URLSearchParams(window.location.search);
+      const visitorId = urlParams.get('id');
+      const visitorDetailsDiv = document.getElementById('visitor-details');
+
+      if (visitorId) {
+        // Ensure 'database' is initialized from firebase-config.js
+        if (typeof database === 'undefined') {
+            console.error("لم يتم تكوين Firebase. لا يمكن تحميل البيانات.");
+            visitorDetailsDiv.innerHTML = '<p class="status-message error">لم يتم تكوين Firebase. لا يمكن تحميل البيانات.</p>';
+            return;
+        }
+
+        const dbRef = database.ref('visitors/' + visitorId);
+          console.log('جاري محاولة جلب بيانات الزائر للمعرف:', visitorId);
+          console.log('جاري الجلب من مسار Firebase:', 'visitors/' + visitorId);
+          console.log('جاري الجلب من مسار Firebase:', 'visitors/' + visitorId);
+      dbRef.once('value')
+            .then(snapshot => {
+              const data = snapshot.val();
+              console.log('البيانات المستلمة:', data);
+              if (data) {
+                visitorDetailsDiv.innerHTML = `
+                  <div class="info-item"><strong>الاسم الكامل:</strong> ${data.fullname || 'غير متوفر'}</div>
+                  <div class="info-item"><strong>الهوية الوطنية:</strong> ${data.nationalid || 'غير متوفر'}</div>
+                  <div class="info-item"><strong>البريد الإلكتروني:</strong> ${data.email || 'غير متوفر'}</div>
+                  <div class="info-item"><strong>الهاتف:</strong> ${data.phone ? data.phone.replace(/(\d{3})(\d{3})(\d{4})/, '$1-$2-$3') : 'غير متوفر'}</div>
+                  <div class="info-item"><strong>فصيلة الدم:</strong> ${data.bloodtype || 'غير متوفر'}</div>
+                  <div class="info-item"><strong>تاريخ الزيارة:</strong> ${data.timestamp ? new Date(data.timestamp).toLocaleString() : 'لم يتم تسجيله'}</div>
+                  <p class="status-message" style="color: green;">تم تحميل البيانات بنجاح.</p>
+                `;
+              } else {
+                visitorDetailsDiv.innerHTML = '<p class="status-message error">الزائر غير موجود أو البيانات غير مكتملة.</p>';
+              }
+            })
+            .catch(error => {
+              console.error("خطأ في تحميل بيانات الزائر:", error);
+              visitorDetailsDiv.innerHTML = '<p class="status-message error">خطأ في تحميل البيانات. يرجى المحاولة لاحقاً.</p>';
+            });
+      } else {
+        visitorDetailsDiv.innerHTML = '<p class="status-message error">لم يتم تقديم معرف الزائر في الرابط.</p>';
+      }
+    });
+  </script>
+</body>
+</html>

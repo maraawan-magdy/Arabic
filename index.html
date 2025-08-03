@@ -1,0 +1,344 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>إحاطة السلامة - شركة كوكاكولا هيلينيك</title>
+  <meta name="theme-color" content="#e4002b">
+  <link rel="stylesheet" href="style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/qrcode/build/qrcode.min.js"></script>
+  <script src="https://unpkg.com/scrollreveal"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/8.10.0/firebase-database.js"></script>
+  <script src="firebase-config.js"></script> <!-- NEW: Firebase config -->
+  <style>
+    /* Add RTL support */
+    body {
+      direction: rtl;
+      text-align: right;
+    }
+    
+    .navbar {
+      flex-direction: row-reverse;
+    }
+    
+    .nav-links {
+      margin-right: auto;
+      margin-left: 0;
+    }
+    
+    .radio-option {
+      text-align: right;
+    }
+    
+    .rule-text, .question-text {
+      text-align: right;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <nav class="navbar">
+      <div class="navbar-left">
+        <img src="Logo1.png" alt="شعار كوكاكولا" class="logo-main">
+      </div>
+      <div class="nav-links">
+        <a href="#welcome" class="nav-link" data-section="welcome">الرئيسية</a>
+        <a href="#instructions" class="nav-link" data-section="instructions">التعليمات</a>
+      </div>
+      <div class="navbar-right">
+        <img src="Logo2.png" alt="الشعار العلوي الأيمن" class="logo-top-right">
+      </div>
+    </nav>
+  </header>
+
+  <main>
+    <section class="hero" id="welcome" data-page="welcome">
+      <div class="big-welcome">مرحباً بكم في مصنع كوكاكولا هيلينيك!</div>
+      <div class="highlight-text">
+        نحن نهتم كثيراً بسلامتكم. يرجى أخذ لحظة لفهم تعليمات السلامة الخاصة بنا بعناية.<br>
+        اختبار الصحة والسلامة إلزامي لزوار شركة كوكاكولا هيلينيك<br>
+        حتى تتمكنوا من الاستمتاع بزيارة آمنة وممتعة لمصنعنا.
+      </div>
+      <button class="btn" onclick="showVisitorForm()">أؤكد</button>
+    </section>
+
+    <div id="visitor-form" class="container hidden" data-page="visitor-form">
+        <h2>معلومات الزائر</h2>
+        <form id="visitorInfo">
+          <label for="fullname">الاسم الكامل:</label>
+          <input type="text" id="fullname" name="fullname" required><br>
+          <label for="nationalid">الهوية الوطنية:</label>
+          <input type="text" id="nationalid" name="nationalid" required><br>
+          <label for="email">البريد الإلكتروني:</label>
+          <input type="email" id="email" name="email" required><br>
+          <label for="phone">رقم الهاتف:</label>
+          <input type="tel" id="phone" name="phone" required><br>
+          <label for="bloodtype">فصيلة الدم:</label>
+          <select id="bloodtype" name="bloodtype" required>
+            <option value="">--اختر--</option>
+            <option value="A+">A+</option>
+            <option value="A-">A-</option>
+            <option value="B+">B+</option>
+            <option value="B-">B-</option>
+            <option value="AB+">AB+</option>
+            <option value="AB-">AB-</option>
+            <option value="O+">O+</option>
+            <option value="O-">O-</option>
+          </select><br>
+         
+          <button class="btn" type="button" onclick="handleVisitorRegistration()">التالي</button>
+
+        </form>
+      </div>
+  
+      <div id="instructions" class="container hidden" data-page="instructions">
+        <h2>لحظة السلامة</h2>
+        <video controls class="instruction-video">
+          <source src="Video.mp4" type="video/mp4">
+          متصفحك لا يدعم علامة الفيديو.
+        </video>
+        <button class="btn" onclick="startRulesQuestions()">التالي</button>
+      </div>
+  
+      <div id="rule-section" class="hidden" data-page="rule-section">
+        <div class="progress-bar-container">
+          <div class="progress-bar" id="progressBar"></div>
+        </div>
+        <!-- Rule 1 -->
+        <div class="rule-page container" id="rule1">
+          <img src="Picture1.png" alt="قواعد الزوار" class="rule-image">
+          <h2 class="rule-heading">اقرأ قواعد الزوار جيداً.</h2>
+          <p class="rule-text">أقر بأنني تعلمت جميع قواعد الزوار.</p>
+          <button class="btn" onclick="nextPage()">أؤكد</button>
+        </div>
+        <!-- Question 1 -->
+        <div class="question-page container" id="question1">
+          <h2 class="question-heading">السؤال 1</h2>
+          <img src="q1.jpg" alt="سؤال الخوذة" class="rule-image">
+          <p class="question-text">لماذا يُطلب تدريب السلامة للزوار قبل دخول المصنع؟</p>
+          <form>
+            <label class="radio-option"><input type="radio" name="q1" value="a"> لتقليل الوقت المستغرق أثناء جولة المصنع</label>
+            <label class="radio-option"><input type="radio" name="q1" value="b"> لضمان فهم الزوار لقواعد السلامة وكيفية التصرف في حالة الطوارئ</label>
+            <label class="radio-option"><input type="radio" name="q1" value="c"> لتعيين دور وظيفي للزوار في منطقة الإنتاج</label>
+          </form>
+          <button class="btn" onclick="checkAnswer(1, 'b')">تحقق من الإجابة</button>
+          <span class="try-again" id="try-again-1">حاول مرة أخرى</span>
+        </div>
+        <!-- Rule 2 -->
+        <div class="rule-page container" id="rule2">
+          <img src="Picture3.png" alt="طرق المرور" class="rule-image">
+          <h2 class="rule-heading">طرق المرور</h2>
+          <p class="rule-text">التمسك بطرق المشي المحددة على الأرض باللون الأصفر خاصة في مناطق عمل الشاحنات الشوكية.</p>
+          <button class="btn" onclick="nextPage()">أؤكد</button>
+        </div>
+        <!-- Question 2 -->
+        <div class="question-page container" id="question2">
+          <h2 class="question-heading">السؤال 2</h2>
+          <img src="q2.jpg" alt="سؤال السترة" class="rule-image">
+          <p class="question-text">أين يجب أن يمشي الزوار داخل المصنع، خاصة في مناطق الشاحنات الشوكية؟</p>
+          <form>
+            <label class="radio-option"><input type="radio" name="q2" value="a"> فقط على طول طرق المشي المحددة باللون الأصفر</label>
+            <label class="radio-option"><input type="radio" name="q2" value="b"> في أي مكان يبدو واضحاً</label>
+            <label class="radio-option"><input type="radio" name="q2" value="c"> بجانب الشاحنات الشوكية حتى يتمكن السائقون من رؤيتهم</label>
+          </form>
+          <button class="btn" onclick="checkAnswer(2, 'a')">تحقق من الإجابة</button>
+          <span class="try-again" id="try-again-2">حاول مرة أخرى</span>
+        </div>
+        <!-- Rule 3 -->
+        <div class="rule-page container" id="rule3">
+          <img src="Picture10.jpg" alt="سياسة التدخين" class="rule-image">
+          <h2 class="rule-heading">سياسة التدخين</h2>
+          <p class="rule-text">التدخين غير مسموح به، إلا في المناطق المخصصة للتدخين.</p>
+          <button class="btn" onclick="nextPage()">أؤكد</button>
+        </div>
+        <!-- Question 3 -->
+        <div class="question-page container" id="question3">
+          <h2 class="question-heading">السؤال 3</h2>
+          <img src="q3.jpg" alt="سؤال الأحذية" class="rule-image">
+          <p class="question-text">متى يُسمح للزوار باستخدام الهاتف المحمول داخل المصنع؟</p>
+          <form>
+            <label class="radio-option"><input type="radio" name="q3" value="a"> في أي وقت، طالما أنك تقف ساكناً</label>
+            <label class="radio-option"><input type="radio" name="q3" value="b"> فقط في المناطق الآمنة — أبداً في الفناء أو البضائع الجاهزة أو مناطق الشاحنات الشوكية</label>
+            <label class="radio-option"><input type="radio" name="q3" value="c"> أبداً</label>
+          </form>
+          <button class="btn" onclick="checkAnswer(3, 'b')">تحقق من الإجابة</button>
+          <span class="try-again" id="try-again-3">حاول مرة أخرى</span>
+        </div>
+        <!-- Rule 4 -->
+        <div class="rule-page container" id="rule4">
+          <img src="Picture15.png" alt="حالات الطوارئ" class="rule-image">
+          <h2 class="rule-heading">حالات الطوارئ</h2>
+          <p class="rule-text">في حالة الطوارئ:<br>احتفظ بالهدوء، لا تفزع.<br>انظر إلى علامة مخرج الطوارئ.<br>سيوجهك الدليل إلى نقطة التجمع.</p>
+          <button class="btn" onclick="nextPage()">أؤكد</button>
+        </div>
+        <!-- Question 4 -->
+        <div class="question-page container" id="question4">
+          <h2 class="question-heading">السؤال 4</h2>
+          <img src="q4.jpg" alt="سؤال الهواتف" class="rule-image">
+          <p class="question-text">ماذا يجب أن تفعل إذا سمعت إنذار الحريق أثناء زيارتك؟</p>
+          <form>
+            <label class="radio-option"><input type="radio" name="q4" value="a"> اتبع مضيفك وإخلاء المكان فوراً عبر أقرب مخرج طوارئ</label>
+            <label class="radio-option"><input type="radio" name="q4" value="b"> انتظر حتى يخبرك المشرف بما يجب فعله</label>
+            <label class="radio-option"><input type="radio" name="q4" value="c"> اسأل زائراً آخر ماذا تفعل وابق في مكانك</label>
+          </form>
+          <button class="btn" onclick="checkAnswer(4, 'a')">تحقق من الإجابة</button>
+          <span class="try-again" id="try-again-4">حاول مرة أخرى</span>
+        </div>
+        <!-- Rule 5 -->
+        <div class="rule-page container" id="rule5">
+          <img src="Picture8.jpg" alt="تخطيط الإخلاء" class="rule-image">
+          <h2 class="rule-heading">تخطيط الإخلاء</h2> 
+          <p><span class="highlight-red">منطقة رعاية عالية</span><br><span class="highlight-yellow">منطقة رعاية متوسطة</span><br><span class="highlight-green">منطقة رعاية منخفضة</span></p>
+          <button class="btn" onclick="nextPage()">أؤكد</button>
+        </div>
+        <!-- Question 5 -->
+        <div class="question-page container" id="question5">
+          <h2 class="question-heading">السؤال 5</h2>
+          <img src="smoking.png" alt="سؤال التدخين" class="rule-image">
+          <p class="question-text">هل يُسمح بالتدخين في المنشأة؟</p>
+          <form>
+            <label class="radio-option"><input type="radio" name="q5" value="a"> يُسمح بالتدخين فقط في الأماكن المخصصة</label>
+            <label class="radio-option"><input type="radio" name="q5" value="b"> التدخين محظور تماماً</label>
+            <label class="radio-option"><input type="radio" name="q5" value="c"> يُسمح بالتدخين أثناء الاستراحات في أي مكان في الموقع</label>
+          </form>
+          <button class="btn" onclick="checkAnswer(5, 'a')">تحقق من الإجابة</button>
+          <span class="try-again" id="try-again-5">حاول مرة أخرى</span>
+        </div>
+        <!-- Rule 6 -->
+        <div class="rule-page container" id="rule6">
+          <img src="r6.jpg" alt="اتبع العلامات" class="rule-image">
+          <h2 class="rule-heading">اتبع جميع العلامات</h2>
+          <p class="rule-text">اتبع دائماً العلامات المنشورة لتعليمات السلامة.</p>
+          <button class="btn" onclick="nextPage()">أؤكد</button>
+        </div>
+        <!-- Question 6 -->
+        <div class="question-page container" id="question6">
+          <h2 class="question-heading">السؤال 6</h2>
+          <img src="signage.jpg" alt="سؤال العلامات" class="rule-image">
+          <p class="question-text">ماذا يجب أن تتبع دائماً للسلامة؟</p>
+          <form>
+            <label class="radio-option"><input type="radio" name="q6" value="a"> قواعدك الخاصة</label>
+            <label class="radio-option"><input type="radio" name="q6" value="b"> العلامات المنشورة</label>
+            <label class="radio-option"><input type="radio" name="q6" value="c"> الزوار الآخرين</label>
+          </form>
+          <button class="btn" onclick="checkAnswer(6, 'b')">تحقق من الإجابة</button>
+          <span class="try-again" id="try-again-6">حاول مرة أخرى</span>
+        </div>
+        <!-- Rule 7 -->
+        <div class="rule-page container" id="rule7">
+          <img src="r7.jpg" alt="مخارج الطوارئ" class="rule-image">
+          <h2 class="rule-heading">تعرف على مخارج الطوارئ</h2>
+          <p class="rule-text">كن على دراية بجميع مخارج الطوارئ وطرق الإخلاء.</p>
+          <button class="btn" onclick="nextPage()">أؤكد</button>
+        </div>
+        <!-- Question 7 -->
+        <div class="question-page container" id="question7">
+          <h2 class="question-heading">السؤال 7</h2>
+          <img src="exit.jpg" alt="سؤال المخارج" class="rule-image">
+          <p class="question-text">ماذا يجب أن تعرف في حالة الطوارئ؟</p>
+          <form>
+            <label class="radio-option"><input type="radio" name="q7" value="a"> أين تقع المقصف</label>
+            <label class="radio-option"><input type="radio" name="q7" value="b"> مخارج الطوارئ</label>
+            <label class="radio-option"><input type="radio" name="q7" value="c"> مكتب المدير</label>
+          </form>
+          <button class="btn" onclick="checkAnswer(7, 'b')">تحقق من الإجابة</button>
+          <span class="try-again" id="try-again-7">حاول مرة أخرى</span>
+        </div>
+        <!-- Rule 8 -->
+        <div class="rule-page container" id="rule8">
+          <img src="r8.jpg" alt="الإبلاغ عن المخاطر" class="rule-image">
+          <h2 class="rule-heading">الإبلاغ عن المخاطر</h2>
+          <p class="rule-text">أبلغ فوراً عن أي مخاطر أو ظروف غير آمنة.</p>
+          <button class="btn" onclick="nextPage()">أؤكد</button>
+        </div>
+        <!-- Question 8 -->
+        <div class="question-page container" id="question8">
+          <h2 class="question-heading">السؤال 8</h2>
+          <img src="hazard.png" alt="سؤال المخاطر" class="rule-image">
+          <p class="question-text">ماذا يجب أن تفعل إذا رأيت خطرًا؟</p>
+          <form>
+            <label class="radio-option"><input type="radio" name="q8" value="a"> تجاهله</label>
+            <label class="radio-option"><input type="radio" name="q8" value="b"> أبلغ عنه</label>
+            <label class="radio-option"><input type="radio" name="q8" value="c"> انتظر شخصًا آخر</label>
+          </form>
+          <button class="btn" onclick="checkAnswer(8, 'b')">تحقق من الإجابة</button>
+          <span class="try-again" id="try-again-8">حاول مرة أخرى</span>
+        </div>
+        <!-- Rule 9 -->
+        <div class="rule-page container" id="rule9">
+          <img src="r99.jpg" alt="استخدم معدات الحماية" class="rule-image">
+          <h2 class="rule-heading">استخدم معدات الحماية الشخصية</h2>
+          <p class="rule-text">يجب استخدام معدات الحماية الشخصية حسب الحاجة.</p>
+          <button class="btn" onclick="nextPage()">أؤكد</button>
+        </div>
+        <!-- Question 9 -->
+        <div class="question-page container" id="question9">
+          <h2 class="question-heading">معدات الحماية الشخصية</h2>
+          <img src="PPE.jpg" alt="سؤال معدات الحماية" class="rule-image">
+          <p class="question-text">ما هي معدات الحماية الشخصية (PPE) التي يجب أن يرتديها الزوار في المناطق المخصصة من المصنع؟</p>
+          <form>
+            <label class="radio-option"><input type="radio" name="q9" value="a"> أحذية عادية ونظارات شمسية</label>
+            <label class="radio-option"><input type="radio" name="q9" value="b"> أحذية أمان وسترة عالية الوضوح</label>
+            <label class="radio-option"><input type="radio" name="q9" value="c"> خوذة صلبة ومعطف مطر فقط</label>
+          </form>
+          <button class="btn" onclick="checkAnswer(9, 'b')">تحقق من الإجابة</button>
+          <span class="try-again" id="try-again-9">حاول مرة أخرى</span>
+        </div>
+        <!-- Rule 10 -->
+        <div class="rule-page container" id="rule10">
+          <img src="visitor.jpg" alt="التصريح الزائر" class="rule-image">
+          <h2 class="rule-heading">اربط تصريح "الضيف/الزائر" بملابسك في مكان ظاهر.</h2>
+          <p class="rule-text">أتعهد بارتداء هويتي في مكان ظاهر وإظهارها عند طلب موظفي المنظمة.</p>
+          <button class="btn" onclick="nextPage()">أؤكد</button>
+        </div>
+        <!-- Question 10 -->
+        <div class="question-page container" id="question10">
+          <h2 class="question-heading">السؤال 10</h2>
+          <img src="q10.jpg" alt="السؤال 10" class="rule-image">
+          <p class="question-text">ماذا يجب أن تفعل بهوية الزائر الخاصة بك أثناء الجولة داخل المنشأة؟</p>
+          <form>
+            <label class="radio-option"><input type="radio" name="q10" value="a"> اربطها بشكل ظاهر بملابسك طوال الجولة</label>
+            <label class="radio-option"><input type="radio" name="q10" value="b"> احتفظ بها في حقيبتك وأظهرها فقط عند الطلب</label>
+            <label class="radio-option"><input type="radio" name="q10" value="c"> أعطها لمرشدك ولا تقلق بشأنها</label>
+          </form>
+          <button class="btn" onclick="checkAnswer(10, 'a')">تحقق من الإجابة</button>
+          <span class="try-again" id="try-again-10">حاول مرة أخرى</span>
+        </div>
+        <!-- Rule 11 (QR Page) -->
+        <div class="rule-page container" id="rule11">
+          <h2>شكراً لك على إكمال تدريب السلامة!</h2>
+          <p>رمز الاستجابة السريعة الخاص بك أدناه. يرجى إظهار هذا عند المدخل.</p>
+          <div id="qrcode">
+            <canvas id="rule11-qrcanvas" style="border: 2px solid #e4002b; margin: 20px auto; background: white;"></canvas>
+          </div>
+          <button class="btn" onclick="downloadQRCode()">تحميل رمز الاستجابة السريعة</button>
+        </div>
+      </div>
+
+      <div id="fail" class="container hidden" data-page="fail">
+        <h2>تم رفض الوصول</h2>
+        <p>لم تنجح في الاختبار. يرجى مراجعة قواعد السلامة وحاول مرة أخرى.</p>
+        <button class="btn" onclick="startRulesQuestions()">إعادة الاختبار</button>
+      </div>
+
+      <div id="result" class="container hidden" data-page="result">
+        <h2>تم منح الوصول</h2>
+        <p>لقد نجحت في الاختبار. يرجى تقديم رمز الاستجابة السريعة هذا لأمن المصنع:</p>
+        <div id="qrcode">
+          <canvas id="result-qrcanvas" style="border: 2px solid #e4002b; margin: 20px auto; background: white;"></canvas>
+        </div>
+        <button class="btn" onclick="downloadQRCode()">تحميل رمز الاستجابة السريعة</button>
+        <p style="margin-top: 20px; font-size: 14px; color: #666;">امسح رمز الاستجابة السريعة لعرض معلومات الزائر</p>
+      </div>
+       
+      
+  </main>
+
+  <footer>
+    &copy; 2025 شركة كوكاكولا هيلينيك مصر. جميع الحقوق محفوظة | السلامة أولاً
+  </footer>
+  <script src="script.js"></script>
+</body>
+</html>
